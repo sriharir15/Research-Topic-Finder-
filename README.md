@@ -38,7 +38,7 @@ HTML5 · CSS3 · vanilla JavaScript (no framework, no build step, no dependencie
 - Endpoint: `GET /works` with `search`, `filter`, `sort`, `per_page`, `page`, `select`, `group_by`.
 - Filters used: `type`, `from_publication_date`, `to_publication_date`, `primary_topic.field.id`, `primary_topic.id`, `primary_topic.subfield.id`, `title_and_abstract.search`, `has_abstract`.
 - Abstracts are rebuilt from `abstract_inverted_index`; missing abstracts and other optional fields are handled safely.
-- No account or payment is needed. Anonymous use has a small shared daily budget and text search can be rate-limited at busy times (see *Known limitations*). A free key can be added in `script.js` (`CONFIG.API_KEY`).
+- No account or payment is needed. Anonymous use has a small shared daily budget and text search can be rate-limited at busy times (see *Known limitations*). A free key can be stored in your own browser (see *Using an API key*).
 
 ## Run it
 
@@ -51,6 +51,16 @@ python -m http.server 8080
 ```
 
 (Opening `index.html` directly from disk also works in most browsers.)
+
+## Using an API key (optional)
+
+Get a free key at <https://openalex.org/settings/api>. To keep it out of the repository, open the site, press `F12`, and run this once in the Console:
+
+```js
+localStorage.setItem('researchRadar.apiKey', 'YOUR_KEY')
+```
+
+Reload the page. (Remove it with `localStorage.removeItem('researchRadar.apiKey')`.) Alternatively paste it into `CONFIG.API_KEY` in `script.js` for a private local copy, but do not commit it.
 
 ## Screenshots
 
@@ -90,7 +100,7 @@ Best Practices is 96 only because Chrome logs OpenAlex's HTTP 429 rate-limit res
 
 ## Known limitations
 
-- **Anonymous text search can be rate-limited.** OpenAlex sometimes throttles keyless searches. The app waits and retries automatically and offers a Retry button; adding a free API key in `CONFIG.API_KEY` removes this. Note that a key placed in front-end code is visible to visitors, so use a free, revocable key only.
+- **Anonymous text search can be rate-limited.** OpenAlex sometimes throttles keyless searches. The app waits and retries automatically and offers a Retry button; adding a free API key (see *Using an API key*) removes this. Note that a key placed in front-end code is visible to visitors, so use a free, revocable key only.
 - **Growth is a simple two-period comparison.** Very recent papers are indexed with a delay, which can understate growth, and OpenAlex periodically reclassifies works into topics, which can inflate or deflate a topic's trend.
 - **Topic definitions are curated.** Each card maps to a handful of OpenAlex topics (or a keyword match for Generative AI), so counts describe those topics rather than every paper that mentions the term.
 - Search relevance, citation counts and metadata completeness are whatever OpenAlex provides; some works have no abstract or DOI.

@@ -7,8 +7,10 @@
 /* ------------------------------------------------------------------ */
 const CONFIG = {
   API: 'https://api.openalex.org',
-  // Optional: paste a free OpenAlex API key here (https://openalex.org/settings/api) for a 10x larger
-  // daily budget and no anonymous search throttling. Leave empty to use the keyless public quota.
+  // Optional free OpenAlex API key (https://openalex.org/settings/api): 10x larger daily budget and no
+  // anonymous search throttling. Best kept OUT of the repo: store it in your own browser once with
+  //   localStorage.setItem('researchRadar.apiKey', 'YOUR_KEY')
+  // (run that in the browser console on the site). Or paste it below for a private local copy; never commit it.
   API_KEY: '',
   PAGE_SIZE: 10,
   TYPES: 'article|preprint|review',   // works types counted and listed
@@ -94,7 +96,9 @@ const memCache = new Map();
 function apiUrl(path, params) {
   const u = new URL(CONFIG.API + path);
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') u.searchParams.set(k, v);
-  if (CONFIG.API_KEY) u.searchParams.set('api_key', CONFIG.API_KEY);
+  let key = CONFIG.API_KEY;
+  try { key = key || localStorage.getItem('researchRadar.apiKey') || ''; } catch { /* storage unavailable */ }
+  if (key) u.searchParams.set('api_key', key);
   return u.toString();
 }
 
