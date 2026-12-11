@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Radar – Discover Trending Research Topics</title>
+  <meta name="description" content="Research Radar helps researchers find relevant and trending research topics. Search scholarly publications and see which fields are growing, using live OpenAlex data.">
+  <meta name="theme-color" content="#2f4bd6">
+  <meta property="og:title" content="Research Radar – Discover What's Next in Research">
+  <meta property="og:description" content="Explore emerging research topics, discover relevant publications and identify the ideas shaping tomorrow.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f4bd6'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23fff' stroke-width='2' opacity='.5'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='23' cy='9' r='2.5' fill='%23ffb020'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#explore">Skip to results</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="logo" href="#home" aria-label="Research Radar – home">
+        <svg class="logo-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="8" fill="currentColor"/>
+          <circle cx="16" cy="16" r="10" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>
+          <circle cx="16" cy="16" r="5" fill="none" stroke="#fff" stroke-width="2"/>
+          <circle cx="23" cy="9" r="2.5" fill="#ffb020"/>
+        </svg>
+        <span>Research Radar</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="sr-only">Menu</span>
+        <span class="bars" aria-hidden="true"></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="#home" data-spy="home">Home</a></li>
+          <li><a href="#explore" data-spy="explore">Explore Research</a></li>
+          <li><a href="#trending" data-spy="trending">Trending Topics</a></li>
+          <li><a href="#about" data-spy="about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- A. HERO -->
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <p class="eyebrow">Research discovery powered by OpenAlex</p>
+        <h1 id="hero-title">Discover What's Next in Research.</h1>
+        <p class="lead">Explore emerging research topics, discover relevant publications and identify the ideas shaping tomorrow.</p>
+
+        <form class="search-form" id="search-form" role="search" autocomplete="off">
+          <label class="sr-only" for="search-input">Search research by keyword, subject or domain</label>
+          <svg class="search-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search-input" name="q" type="search" placeholder="Search research topics…" maxlength="200">
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+
+        <div class="chips" aria-label="Example searches">
+          <span class="chips-label">Try:</span>
+          <button class="chip" type="button" data-query="CRISPR gene editing">CRISPR gene editing <small>keyword</small></button>
+          <button class="chip" type="button" data-query="graph neural networks">Graph neural networks <small>subject</small></button>
+          <button class="chip" type="button" data-field="17">Computer Science <small>domain</small></button>
+          <button class="chip" type="button" data-field="27">Medicine <small>domain</small></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. TRENDING -->
+    <section class="section" id="trending" aria-labelledby="trending-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="trending-title">Trending Research Topics</h2>
+            <p class="section-sub">Publications in the last 12 months compared with the 12 months before, counted live from OpenAlex.</p>
+          </div>
+          <button class="btn btn-ghost" id="trend-refresh" type="button">Refresh trends</button>
+        </div>
+
+        <p class="status" id="trend-status" role="status" aria-live="polite"></p>
+        <div class="topic-grid" id="topic-grid" aria-busy="true"></div>
+
+        <details class="method">
+          <summary>How is growth calculated?</summary>
+          <p>For each topic we ask OpenAlex how many works (articles, reviews and preprints) have a publication date in the last 365 days, and how many in the 365 days before that. <strong>Growth = (recent − earlier) ÷ earlier.</strong> A topic is marked <em>Trending</em> at +10% or more, <em>Stable</em> between −10% and +10%, and <em>Cooling</em> below −10%.</p>
+          <p>Most topics are defined by a small set of OpenAlex's own topic IDs (each card says what it is based on); “Generative AI” has no matching OpenAlex topic, so it uses a title/abstract keyword match. Very recent papers are indexed with a delay, which can understate growth slightly. <span id="baseline-note"></span></p>
+        </details>
+      </div>
+    </section>
+
+    <!-- D + E. EXPLORE (RESULTS + FILTERS) -->
+    <section class="section section-alt" id="explore" aria-labelledby="explore-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="explore-title">Explore Research</h2>
+            <p class="section-sub" id="explore-sub">Latest publications across all fields. Search above or pick a trending topic to narrow down.</p>
+          </div>
+        </div>
+
+        <form class="filters" id="filters" aria-label="Research filters">
+          <div class="field">
+            <label for="f-domain">Research domain</label>
+            <select id="f-domain" name="domain"><option value="">All domains</option></select>
+          </div>
+          <div class="field">
+            <label for="f-from">From year</label>
+            <select id="f-from" name="from"><option value="">Any</option></select>
+          </div>
+          <div class="field">
+            <label for="f-to">To year</label>
+            <select id="f-to" name="to"><option value="">Any</option></select>
+          </div>
+          <div class="field">
+            <label for="f-sort">Sort by</label>
+            <select id="f-sort" name="sort">
+              <option value="relevance">Relevance</option>
+              <option value="newest">Newest first</option>
+              <option value="citations">Most cited</option>
+            </select>
+          </div>
+          <button class="btn btn-ghost" id="f-reset" type="button">Reset</button>
+        </form>
+
+        <p class="status" id="results-status" role="status" aria-live="polite"></p>
+        <div class="results" id="results" aria-busy="true"></div>
+
+        <div class="load-more">
+          <button class="btn btn-primary" id="load-more" type="button" hidden>Load more results</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- F. ABOUT -->
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="container about">
+        <div>
+          <h2 id="about-title">About Research Radar</h2>
+          <p>Choosing a research direction is hard: the literature grows every day and it is difficult to tell which ideas are gaining momentum. Research Radar is a small, open tool that makes that visible.</p>
+          <p>It reads publication metadata from <a href="https://openalex.org/" target="_blank" rel="noopener noreferrer">OpenAlex</a>, an open catalogue of scholarly works, and shows how much each topic has grown over the last year. You can then search the papers behind a topic, filter by domain and year, and open the original publication.</p>
+        </div>
+        <ol class="steps">
+          <li><strong>Spot momentum.</strong> See which topics are growing, stable or cooling.</li>
+          <li><strong>Search and filter.</strong> Find papers by keyword, subject or domain, and sort by date or citations.</li>
+          <li><strong>Read the source.</strong> Open the paper or its DOI to dive deeper.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-brand">Research Radar</p>
+        <p>A lightweight research topic finder that surfaces trending topics and relevant publications.</p>
+      </div>
+      <div>
+        <p>Data source: <a href="https://openalex.org/" target="_blank" rel="noopener noreferrer">OpenAlex</a> (open data, CC0). Not affiliated with OpenAlex.</p>
+        <p>&copy; <span id="year">2026</span> Research Radar. Built as an internship project.</p>
+      </div>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">Research Radar needs JavaScript to load live data from OpenAlex.</p></noscript>
+</body>
+</html>
